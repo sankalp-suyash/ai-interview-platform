@@ -3,6 +3,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import { connectDB } from "./config/db.js";
 import authRoutes from "./routes/auth.js";
+import profileRoutes from "./routes/profile.js";
 import interviewRoutes from "./routes/interviews.js";
 import questionRoutes from "./routes/questions.js";
 
@@ -22,6 +23,9 @@ app.use(express.json());
 
 // auth routes 
 app.use("/api/auth",authRoutes);
+
+// profile routes
+app.use('/api/profile', profileRoutes);
 
 // interwiew routes
 app.use('/api/interviews', interviewRoutes);

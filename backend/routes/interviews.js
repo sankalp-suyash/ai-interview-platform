@@ -1,6 +1,7 @@
 import express from "express";
 import Interview from "../models/interviewModels.js";
 import { protect } from "../middleware/auth.js"; // You'll need auth middleware
+import { evaluateBehavioral } from "../utils/gemini.js";
 
 const router = express.Router();
 
@@ -47,8 +48,8 @@ router.get("/usage", protect, async (req, res) => {
 router.post("/track", protect, async (req, res) => {
   try {
     console.log('req received', req.body);
-    console.log('user ID ',req.user?.id);
-    
+    console.log('user ID ', req.user?.id);
+
     const { type, questionId } = req.body;
     const userId = req.user.id;
 
@@ -84,7 +85,7 @@ router.post("/track", protect, async (req, res) => {
       data: interview,
     });
   } catch (error) {
-    console.error('error' , error);
+    console.error('error', error);
     res.status(500).json({
       success: false,
       message: "Error starting interview",
@@ -129,6 +130,32 @@ router.put("/:id/complete", protect, async (req, res) => {
   }
 });
 
+router.post("/analyze", async (req, res) => {
+  try {
+    const { question, answer, interviewId } = req.body;
 
+    if (!question || !answer) {
+      return res.status(400).json({ success: false, message: "Missing question or answer" });
+    }
+
+    // Call Gemini to grade it
+    const analysis = await evaluateBehavioral(question, answer);
+
+    // Save result if interviewId is provided
+    if (interviewId) {
+      // You would update the DB here, similar to the coding route
+      // await Interview.findByIdAndUpdate(...) 
+    }
+
+    res.json({
+      success: true,
+      data: analysis
+    });
+
+  } catch (error) {
+    console.error("Analysis Route Error:", error);
+    res.status(500).json({ success: false, message: "Server error during analysis" });
+  }
+});
 
 export default router;

@@ -1,0 +1,4 @@
+Testing Gemini API...
+API Key present: true
+Result: Success
+Title: Minimum Affinity Subarray

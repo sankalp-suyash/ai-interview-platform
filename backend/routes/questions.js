@@ -100,58 +100,11 @@ router.get("/populate", async (req, res) => {
                     }`,
       },
       {
-        title: "Reverse String",
-        description:
-          "Write a function that reverses a string without using built-in reverse methods. The input string is given as an array of characters. You must do this by modifying the input array in-place with O(1) extra memory.",
-        type: "coding",
-        difficulty: "Easy",
-        language: "javascript",
-        category: "Strings",
-        examples: [
-          {
-            input: 's = ["h","e","l","l","o"]',
-            output: '["o","l","l","e","h"]',
-            explanation: 'The string "hello" reversed becomes "olleh".',
-          },
-          {
-            input: 's = ["H","a","n","n","a","h"]',
-            output: '["h","a","n","n","a","H"]',
-            explanation: 'The string "Hannah" reversed becomes "hannaH".',
-          },
-        ],
-        starterCode: `function reverseString(s) {
-                // Your code here
-                // Reverse the string in-place
-            }`,
-        hints: [
-          "Use two pointers approach",
-          "Swap characters from start and end moving towards center",
-        ],
-        solution: `function reverseString(s) {
-                        let left = 0;
-                        let right = s.length - 1;
-                        while (left < right) {
-                            [s[left], s[right]] = [s[right], s[left]];
-                            left++;
-                            right--;
-                        }
-                        return s;
-                    }`,
-      },
-      {
         title: "Tell me about yourself",
         description: "Walk me through your resume and background.",
         type: "behavioral",
         difficulty: "Easy",
         category: "Introduction",
-      },
-      {
-        title: "Describe a challenging project",
-        description:
-          "Tell me about a technically challenging project you worked on and how you overcame the obstacles.",
-        type: "behavioral",
-        difficulty: "Medium",
-        category: "Experience",
       },
     ];
 
@@ -173,21 +126,29 @@ router.get("/populate", async (req, res) => {
   }
 });
 
+// --- UPDATED GENERATE ROUTE ---
 router.post("/generate", async (req, res) => {
   try {
-    const { difficulty, topic } = req.body;
+    // 1. Destructure 'type' as well (Important!)
+    const { type, difficulty, topic } = req.body;
 
-    // Call Gemini
-    const questionData = await generateQuestion(difficulty, topic);
+    // 2. Pass all 3 arguments to the utility
+    // Defaults: type="coding", difficulty="Medium", topic="General"
+    const questionData = await generateQuestion(
+      type || "coding",
+      difficulty || "Medium",
+      topic || "General"
+    );
 
     if (!questionData) {
-      return res.status(500).json({
+      return res.status(503).json({
         success: false,
-        message: "Failed to generate question from AI",
+        message: "AI service temporarily unavailable. Please try again later.",
       });
     }
 
-    // Save to Database so it has an _id
+    // 3. Save to Database
+    // This now works because behavioral questions from Gemini will match the Schema
     const newQuestion = await Question.create(questionData);
 
     res.status(201).json({
@@ -195,10 +156,17 @@ router.post("/generate", async (req, res) => {
       data: newQuestion,
     });
   } catch (error) {
-    console.error("Route Error:", error);
-    res.status(500).json({
+    console.error("Route Error:", error.message);
+    
+    // Return appropriate status code
+    const statusCode = error.message.includes("overloaded") ? 503 : 500;
+    const message = error.message.includes("overloaded") 
+      ? "AI service is temporarily overloaded. Please try again later."
+      : error.message || "Server error during generation";
+    
+    res.status(statusCode).json({
       success: false,
-      message: "Server error during generation",
+      message: message,
     });
   }
 });
