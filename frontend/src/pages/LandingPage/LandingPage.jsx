@@ -1,8 +1,11 @@
 import React from 'react';
-import { Code, Mic, Users, Zap, Crown, Check, ArrowRight, Clock, Shield, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Code, Mic, Users, Zap, Crown, Check, ArrowRight, Clock, Shield, X, LogOut } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 const LandingPage = () => {
+  const { isAuthenticated, user, logout } = useAuth();
+  const navigate = useNavigate();
   const features = [
     {
       icon: Code,
@@ -62,15 +65,38 @@ const LandingPage = () => {
               </div>
             </div>
             <div className="flex items-center space-x-4">
-              <Link to="/login" className="text-gray-700 hover:text-gray-900 font-medium">
-                Sign In
-              </Link>
-              <Link 
-                to="/signup" 
-                className="bg-amber-500 text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600 transition-colors"
-              >
-                Get Started Free
-              </Link>
+              {isAuthenticated ? (
+                <>
+                  <div className="text-gray-700 font-medium">
+                    Welcome, <span className="text-amber-600">{user?.name}</span>
+                  </div>
+                  <button
+                    onClick={() => navigate('/dashboard')}
+                    className="bg-amber-500 text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600 transition-colors"
+                  >
+                    Go to Dashboard
+                  </button>
+                  <button
+                    onClick={logout}
+                    className="text-gray-700 hover:text-gray-900 font-medium flex items-center"
+                  >
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Sign Out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link to="/login" className="text-gray-700 hover:text-gray-900 font-medium">
+                    Sign In
+                  </Link>
+                  <Link 
+                    to="/signup" 
+                    className="bg-amber-500 text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600 transition-colors"
+                  >
+                    Get Started Free
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -79,29 +105,63 @@ const LandingPage = () => {
       {/* Hero Section */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto text-center">
-          <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
-            Master Your Next
-            <span className="block">
-              <span className="text-black">Technical </span>
-              <span className="text-amber-500">Interview</span>
-            </span>
-          </h1>
-          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-            The only platform that combines AI-powered practice with real human interviews. 
-            Get the perfect blend of technology and human touch to ace your interviews.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <Link 
-              to="/signup" 
-              className="bg-amber-500 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-amber-600 transition-colors flex items-center"
-            >
-              Start Practicing Free
-              <ArrowRight className="ml-2 w-5 h-5" />
-            </Link>
-            <button className="border border-gray-300 text-gray-700 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-gray-50 transition-colors">
-              Watch Demo
-            </button>
-          </div>
+          {isAuthenticated ? (
+            <>
+              <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
+                Welcome Back,
+                <span className="block">
+                  <span className="text-amber-500">{user?.name}</span>
+                </span>
+              </h1>
+              <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+                Ready to practice your interview skills? Start a new coding or behavioral interview session right now!
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <button
+                  onClick={() => navigate('/coding')}
+                  className="bg-amber-500 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-amber-600 transition-colors flex items-center"
+                >
+                  <Code className="mr-2 w-5 h-5" />
+                  Start Coding Interview
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </button>
+                <button
+                  onClick={() => navigate('/behavioral')}
+                  className="bg-blue-600 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-blue-700 transition-colors flex items-center"
+                >
+                  <Mic className="mr-2 w-5 h-5" />
+                  Start Behavioral Interview
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
+                Master Your Next
+                <span className="block">
+                  <span className="text-black">Technical </span>
+                  <span className="text-amber-500">Interview</span>
+                </span>
+              </h1>
+              <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+                The only platform that combines AI-powered practice with real human interviews. 
+                Get the perfect blend of technology and human touch to ace your interviews.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <Link 
+                  to="/signup" 
+                  className="bg-amber-500 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-amber-600 transition-colors flex items-center"
+                >
+                  Start Practicing Free
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Link>
+                <button className="border border-gray-300 text-gray-700 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-gray-50 transition-colors">
+                  Watch Demo
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </section>
 

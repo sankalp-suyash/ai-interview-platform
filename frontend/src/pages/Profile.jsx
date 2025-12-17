@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { User, Mail, Phone, Lock, Camera, Loader2, Check, AlertCircle } from 'lucide-react';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import { useAuth } from '../context/AuthContext';
 import axiosInstance from '../utils/axiosInstance';
 
@@ -12,7 +14,6 @@ const Profile = () => {
   const [profileImage, setProfileImage] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState({ type: '', text: '' });
 
   // Form States
   const [formData, setFormData] = useState({
@@ -71,15 +72,11 @@ const Profile = () => {
           name: formData.name,
           phone: formData.phone,
         });
-        setMessage({ type: 'success', text: 'Profile updated successfully!' });
+        toast.success('Profile updated successfully!');
         setIsEditMode(false);
-        setTimeout(() => setMessage({ type: '', text: '' }), 3000);
       }
     } catch (error) {
-      setMessage({ 
-        type: 'error', 
-        text: error.response?.data?.message || 'Failed to update profile' 
-      });
+      toast.error(error.response?.data?.message || 'Failed to update profile');
     } finally {
       setLoading(false);
     }
@@ -89,17 +86,17 @@ const Profile = () => {
   const handleChangePassword = async () => {
     // Validate passwords
     if (!passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword) {
-      setMessage({ type: 'error', text: 'All password fields are required' });
+      toast.error('All password fields are required');
       return;
     }
 
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      setMessage({ type: 'error', text: 'New passwords do not match' });
+      toast.error('New passwords do not match');
       return;
     }
 
     if (passwordData.newPassword.length < 8) {
-      setMessage({ type: 'error', text: 'Password must be at least 8 characters' });
+      toast.error('Password must be at least 8 characters');
       return;
     }
 
@@ -111,16 +108,12 @@ const Profile = () => {
       });
 
       if (response.data.success) {
-        setMessage({ type: 'success', text: 'Password changed successfully!' });
+        toast.success('Password changed successfully!');
         setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
         setIsChangingPassword(false);
-        setTimeout(() => setMessage({ type: '', text: '' }), 3000);
       }
     } catch (error) {
-      setMessage({ 
-        type: 'error', 
-        text: error.response?.data?.message || 'Failed to change password' 
-      });
+      toast.error(error.response?.data?.message || 'Failed to change password');
     } finally {
       setLoading(false);
     }
@@ -128,30 +121,24 @@ const Profile = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
+      <ToastContainer
+        position="top-right"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={true}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+      />
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900">My Profile</h1>
           <p className="text-gray-600 mt-2">Manage your account settings and preferences</p>
         </div>
-
-        {/* Message Alert */}
-        {message.text && (
-          <div className={`mb-6 p-4 rounded-lg flex items-center space-x-3 ${
-            message.type === 'success' 
-              ? 'bg-green-50 border border-green-200' 
-              : 'bg-red-50 border border-red-200'
-          }`}>
-            {message.type === 'success' ? (
-              <Check className="w-5 h-5 text-green-600" />
-            ) : (
-              <AlertCircle className="w-5 h-5 text-red-600" />
-            )}
-            <p className={message.type === 'success' ? 'text-green-800' : 'text-red-800'}>
-              {message.text}
-            </p>
-          </div>
-        )}
 
         <div className="grid gap-6">
           {/* Profile Card */}

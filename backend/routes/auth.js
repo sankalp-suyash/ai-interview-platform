@@ -1,6 +1,7 @@
 import express from "express";
 import jwt from "jsonwebtoken";
 import User from "../models/userModels.js";
+import { upload } from "../config/cloudinary.js";
 
 const router = express.Router();
 
@@ -16,6 +17,8 @@ router.post("/signup", async (req, res) => {
         success: false,
       });
     }
+
+    
     // create user
     const user = await User.create({ name, email, password });
     // generate token

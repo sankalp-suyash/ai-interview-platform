@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Code, Mic, FileText, LogOut, Menu, X, User, Crown, Zap, Star } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import axiosInstance from "../../utils/axiosInstance";
 import ProfileDropdown from "./ProfileDropdown";
 
 const NavigationItem = ({ item, isActive, onClick, isCollapsed }) => {
@@ -38,6 +39,8 @@ const DashboardLayout = ({ children }) => {
   const [activeNavItem, setActiveNavItem] = useState("/dashboard");
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [usageData, setUsageData] = useState({ coding: 0, behavioral: 0 });
+  const [loadingUsage, setLoadingUsage] = useState(true);
 
   const NAVIGATION_MENU = [
     { id: "dashboard", name: "Dashboard", icon: FileText, path: "/dashboard" },
@@ -46,17 +49,45 @@ const DashboardLayout = ({ children }) => {
     { id: "profile", name: "Profile", icon: User, path: "/profile" },
   ];
 
-  // Free user features (2 per week)
+  // Dynamic free user features based on usage data
   const freeUserFeatures = [
-    { name: "Coding Interviews", used: 0, total: 2, icon: Code },
-    { name: "Behavioral Interviews", used: 0, total: 2, icon: Mic }
+    { name: "Coding Interviews", used: usageData.coding, total: 2, icon: Code },
+    { name: "Behavioral Interviews", used: usageData.behavioral, total: 2, icon: Mic }
   ];
+
+  // Fetch usage data
+  const fetchUsageData = async () => {
+    try {
+      setLoadingUsage(true);
+      const response = await axiosInstance.get('/api/interviews/usage');
+      if (response.data.success) {
+        setUsageData({
+          coding: response.data.data.coding.used || 0,
+          behavioral: response.data.data.behavioral.used || 0,
+        });
+      }
+    } catch (error) {
+      console.error('Failed to fetch usage data:', error);
+      // Keep previous data on error
+    } finally {
+      setLoadingUsage(false);
+    }
+  };
 
   // Sync activeNavItem with current route
   useEffect(() => {
     const currentPath = location.pathname;
     setActiveNavItem(currentPath);
+    // Refresh usage data when navigating back to dashboard
+    if (currentPath === '/dashboard') {
+      fetchUsageData();
+    }
   }, [location.pathname]);
+
+  // Fetch usage data on mount
+  useEffect(() => {
+    fetchUsageData();
+  }, []);
 
   // Responsive behavior
   useEffect(() => {
@@ -140,7 +171,7 @@ const DashboardLayout = ({ children }) => {
                 Weekly Practice
               </h3>
               <p className="text-xs text-gray-600 mb-3">
-                {2 - 0} interviews remaining this week
+                {Math.max(0, 4 - (usageData.coding + usageData.behavioral))} interviews remaining this week
               </p>
             </div>
             <div className="space-y-2">
@@ -259,7 +290,7 @@ const DashboardLayout = ({ children }) => {
               {isFreeUser && (
                 <p className="text-sm text-gray-600">
                   <Star className="w-4 h-4 inline mr-1 text-amber-500" />
-                  Free Plan - {2 - 0} interviews remaining this week
+                  Free Plan - {Math.max(0, 4 - (usageData.coding + usageData.behavioral))} interviews remaining this week
                 </p>
               )}
             </div>

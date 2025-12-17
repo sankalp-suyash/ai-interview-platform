@@ -9,6 +9,7 @@ import Coding from "./components/interview/Coding.jsx";
 import Behavioral from "./components/interview/Behavioral.jsx";
 import Profile from "./pages/Profile.jsx";
 import ProtectedRoute from "./components/auth/ProtectedRoute.jsx";
+import PublicRoute from "./components/auth/PublicRoute.jsx";
 import LandingPage from "./pages/LandingPage/LandingPage.jsx";
 
 function App() {
@@ -16,8 +17,10 @@ function App() {
     <AuthProvider>
       <Router>
         <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/signup" element={<RegisterPage />} />
+          <Route element={<PublicRoute />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<RegisterPage />} />
+          </Route>
           <Route path="/" element={<LandingPage />} />
           <Route element={<ProtectedRoute />} > 
             <Route path = "/dashboard" element={<DashboardLayout> <Dashboard /> </ DashboardLayout>} />
