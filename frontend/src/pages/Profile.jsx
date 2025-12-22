@@ -45,8 +45,8 @@ const Profile = () => {
     }));
   };
 
-  // Handle profile image change
-  const handleImageChange = (e) => {
+  // Handle profile image change and upload
+  const handleImageChange = async (e) => {
     const file = e.target.files[0];
     if (file) {
       setProfileImage(file);
@@ -55,6 +55,32 @@ const Profile = () => {
         setImagePreview(reader.result);
       };
       reader.readAsDataURL(file);
+
+      // Upload immediately to Cloudinary
+      setLoading(true);
+      try {
+        const formData = new FormData();
+        formData.append("avatar", file);
+
+        const response = await axiosInstance.post('/api/profile/upload-avatar', formData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        });
+
+        if (response.data.success) {
+          updateUser(response.data.user);
+          toast.success('Profile picture uploaded successfully!');
+          setProfileImage(null);
+          setImagePreview(null);
+        }
+      } catch (error) {
+        toast.error(error.response?.data?.message || 'Failed to upload image');
+        setProfileImage(null);
+        setImagePreview(null);
+      } finally {
+        setLoading(false);
+      }
     }
   };
 
@@ -147,9 +173,11 @@ const Profile = () => {
               {/* Profile Image Section */}
               <div className="flex flex-col items-center justify-center">
                 <div className="relative mb-4">
-                  <div className="w-32 h-32 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full flex items-center justify-center">
+                  <div className="w-32 h-32 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full flex items-center justify-center overflow-hidden">
                     {imagePreview ? (
                       <img src={imagePreview} alt="Profile" className="w-32 h-32 rounded-full object-cover" />
+                    ) : user?.avatar ? (
+                      <img src={user.avatar} alt="Profile" className="w-32 h-32 rounded-full object-cover" />
                     ) : (
                       <User className="w-16 h-16 text-white" />
                     )}

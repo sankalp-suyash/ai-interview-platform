@@ -1,6 +1,6 @@
 // SignUp.jsx
 import React, { useState } from "react";
-import { Eye, EyeOff, Mail, Lock, User, ArrowRight, Code, Zap } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, ArrowRight, Code, Zap, Camera, X } from "lucide-react";
 import { API_PATHS } from "../../utils/apiPaths";
 import { useAuth } from "../../context/AuthContext";
 import axiosInstance from "../../utils/axiosInstance";
@@ -21,6 +21,8 @@ const SignUp = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [profileImage, setProfileImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({
     email: "",
     password: "",
@@ -82,6 +84,23 @@ const SignUp = () => {
     setFieldErrors(newFieldErrors);
   };
 
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setProfileImage(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeImage = () => {
+    setProfileImage(null);
+    setImagePreview(null);
+  };
+
   const isFormValid = () => {
     const emailError = validateEmail(formData.email);
     const passwordError = validatePassword(formData.password);
@@ -116,11 +135,19 @@ const SignUp = () => {
     setError("");
 
     try {
-      const response = await axiosInstance.post(API_PATHS.AUTH.REGISTER, {
-        name: formData.name,
-        email: formData.email,
-        password: formData.password
-      });
+      // Create FormData to handle file upload
+      const submitData = new FormData();
+      submitData.append("name", formData.name);
+      submitData.append("email", formData.email);
+      submitData.append("password", formData.password);
+      if (profileImage) {
+        submitData.append("avatar", profileImage);
+        console.log("FormData - Sending with file:", profileImage.name, profileImage.type, profileImage.size);
+      } else {
+        console.log("FormData - Sending without file");
+      }
+
+      const response = await axiosInstance.post(API_PATHS.AUTH.REGISTER, submitData);
       
       if (response.data.success) {
         const token = response.data.token;
@@ -132,8 +159,11 @@ const SignUp = () => {
         setError(response.data.message || "Registration failed");
       }
     } catch (err) {
+      console.error("Signup error:", err);
       if (err.response?.data?.message) {
         setError(err.response.data.message);
+      } else if (err.response?.data?.error) {
+        setError(err.response.data.error);
       } else if (err.code === 'ERR_NETWORK') {
         setError("Cannot connect to server. Please check if backend is running.");
       } else {
@@ -169,6 +199,40 @@ const SignUp = () => {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Profile Image Upload */}
+            <div className="text-center">
+              <label className="block text-sm font-medium text-gray-700 mb-3">Profile Picture (Optional)</label>
+              <div className="flex flex-col items-center">
+                {imagePreview ? (
+                  <div className="relative mb-4">
+                    <img src={imagePreview} alt="Preview" className="w-24 h-24 rounded-full object-cover border-2 border-amber-500" />
+                    <button
+                      type="button"
+                      onClick={removeImage}
+                      className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-4 border-2 border-dashed border-gray-300">
+                    <User className="w-12 h-12 text-gray-400" />
+                  </div>
+                )}
+                <label className="cursor-pointer flex items-center px-4 py-2 bg-amber-50 border border-amber-300 rounded-lg hover:bg-amber-100 transition-colors">
+                  <Camera className="w-4 h-4 mr-2 text-amber-600" />
+                  <span className="text-sm font-medium text-amber-600">Choose Photo</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    className="hidden"
+                  />
+                </label>
+                <p className="text-xs text-gray-500 mt-2">JPG, PNG up to 5MB (Optional - you can skip)</p>
+              </div>
+            </div>
+
             {/* Name Input */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>

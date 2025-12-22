@@ -32,8 +32,12 @@ const ProfileDropdown = ({ isOpen, onToggle, user, onLogout }) => {
         onClick={onToggle}
         className="flex items-center space-x-3 px-4 py-2 rounded-lg bg-white hover:bg-gray-200 transition-colors"
       >
-        <div className="w-8 h-8 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full flex items-center justify-center">
-          <User className="w-5 h-5 text-white" />
+        <div className="w-8 h-8 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full flex items-center justify-center overflow-hidden flex-shrink-0">
+          {user?.avatar ? (
+            <img src={user.avatar} alt={user.name} className="w-8 h-8 rounded-full object-cover" />
+          ) : (
+            <User className="w-5 h-5 text-white" />
+          )}
         </div>
         <span className="hidden sm:inline text-sm font-medium text-gray-700">
           {user?.name || 'User'}
@@ -47,8 +51,12 @@ const ProfileDropdown = ({ isOpen, onToggle, user, onLogout }) => {
           {/* User Info Section */}
           <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-4 py-4 border-b border-gray-200">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full flex items-center justify-center flex-shrink-0">
-                <User className="w-6 h-6 text-white" />
+              <div className="w-10 h-10 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden">
+                {user?.avatar ? (
+                  <img src={user.avatar} alt={user.name} className="w-10 h-10 rounded-full object-cover" />
+                ) : (
+                  <User className="w-6 h-6 text-white" />
+                )}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-gray-900 truncate">

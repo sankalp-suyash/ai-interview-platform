@@ -1,5 +1,4 @@
 import { v2 as cloudinary } from 'cloudinary';
-import { CloudinaryStorage } from 'multer-storage-cloudinary';
 import multer from 'multer';
 import dotenv from 'dotenv';
 
@@ -12,17 +11,21 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-// 2. Configure Storage Engine
-const storage = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: {
-    folder: 'ai-interview-avatars', // The folder name in your Cloudinary console
-    allowed_formats: ['jpg', 'png', 'jpeg'],
-    transformation: [{ width: 500, height: 500, crop: 'limit' }], // Optional resizing
-  },
+console.log("Cloudinary configured:", {
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY ? "***set***" : "NOT SET",
+  api_secret: process.env.CLOUDINARY_API_SECRET ? "***set***" : "NOT SET",
 });
 
+// 2. Use Memory Storage - we'll upload to Cloudinary manually
+const storage = multer.memoryStorage();
+
 // 3. Create Multer Instance
-const upload = multer({ storage });
+const upload = multer({ 
+  storage,
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10MB limit
+  },
+});
 
 export { cloudinary, upload };

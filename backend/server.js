@@ -33,6 +33,14 @@ app.use('/api/interviews', interviewRoutes);
 // question routes
 app.use('/api/questions', questionRoutes);
 
+app.get("/health", (req, res) => {
+  res.status(200).json({ 
+    status: "OK", 
+    message: "Server is healthy", 
+    timestamp: new Date().toISOString() 
+  });
+});
+
 app.get("/", (req, res) => {
   res.json({
     message: "Hello, Api is running",
