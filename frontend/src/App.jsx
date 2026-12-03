@@ -23,10 +23,10 @@ function App() {
           </Route>
           <Route path="/" element={<LandingPage />} />
           <Route element={<ProtectedRoute />} > 
-            <Route path = "/dashboard" element={<DashboardLayout> <Dashboard /> </ DashboardLayout>} />
-            <Route path="/coding" element={<DashboardLayout> < Coding /> </ DashboardLayout>} />
-            <Route path="/behavioral" element={<DashboardLayout> < Behavioral /> </ DashboardLayout>} />
-            <Route path="/profile" element={<DashboardLayout> < Profile /> </ DashboardLayout>} />
+            <Route path="/dashboard" element={<DashboardLayout><Dashboard /></DashboardLayout>} />
+            <Route path="/coding" element={<DashboardLayout><Coding /></DashboardLayout>} />
+            <Route path="/behavioral" element={<DashboardLayout><Behavioral /></DashboardLayout>} />
+            <Route path="/profile" element={<DashboardLayout><Profile /></DashboardLayout>} />
           </Route>
           <Route path="*" element={<Navigate to='/' replace />} />
         </Routes>

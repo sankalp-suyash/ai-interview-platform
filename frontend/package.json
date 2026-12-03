@@ -45,6 +45,7 @@
     ]
   },
   "devDependencies": {
+    "baseline-browser-mapping": "^2.10.24",
     "tailwindcss": "^3.4.18"
   }
 }
