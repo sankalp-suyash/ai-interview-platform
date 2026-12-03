@@ -1,4 +1,4 @@
-export const BASE_URL = "https://ai-interview-platform-backend-w20m.onrender.com";
+export const BASE_URL = process.env.REACT_APP_API_URL;
 export const API_PATHS = { 
     AUTH: {
         REGISTER: '/api/auth/signup',
