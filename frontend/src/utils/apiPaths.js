@@ -16,7 +16,6 @@ export const API_PATHS = {
         CODING: '/api/questions/coding',
         BEHAVIORAL: '/api/questions/behavioral',
         ALL: '/api/questions',
-        POPULATE: '/api/questions/populate',
         GENERATE: '/api/questions/generate'
     },
     DASHBOARD: {
