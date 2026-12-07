@@ -6,6 +6,7 @@ import authRoutes from "./routes/auth.js";
 import profileRoutes from "./routes/profile.js";
 import interviewRoutes from "./routes/interviews.js";
 import questionRoutes from "./routes/questions.js";
+import requestLogger from "./middleware/requestLogger.js";
 
 dotenv.config();
 
@@ -14,6 +15,7 @@ const app = express();
 const PORT = process.env.PORT || 8000;
 
 // middleware
+app.use(requestLogger);
 app.use(cors());
 
 // database called
